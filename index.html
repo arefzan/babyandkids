@@ -565,7 +565,7 @@ async function shareFilters(){ const url=filtersURL(); const what=filtersLabel()
   try{ await navigator.clipboard.writeText(url); toast("Link copiado: pégalo en WhatsApp"); }catch(e){ prompt("Copia este link:",url); } }
 function readURLFilters(){ const q=new URLSearchParams(location.search); const c=q.get("seccion"), sc=q.get("categoria"), t=q.get("talla");
   if (c) cat=ckey(c); if (sc) sub=ckey(sc); if (t) sz=t.trim(); return !!(c||sc||t); }
-const SEC_ORDER=["Niña","Niño","Conjuntos tejidos","Accesorios"];
+const SEC_ORDER=["Niña","Niño","Conjuntos tejidos","Accesorios","Lencería de cama"];
 const secRank=k=>{ const i=SEC_ORDER.map(ckey).indexOf(k); return i<0?99:i; };
 function renderChips(){ renderSizes(); const m=new Map(); products.filter(p=>p.active!==false&&ckey(p.category)).forEach(p=>{ const k=ckey(p.category); if(!m.has(k)) m.set(k,clabel(p.category)); });
   const box=$("#subChips");
@@ -821,7 +821,7 @@ function productForm(body,p){
   const form=el("form",{class:"box",async onsubmit(e){ e.preventDefault();
     const row={name:$("#pn").value.trim(),price:Number($("#pp").value)||0,old_price:$("#po").value?Number($("#po").value):null,category:SEC_ORDER.find(c=>ckey(c)===ckey(p.category))||"",subcat:$("#psub").value.trim(),code:$("#pcode").value.trim().toUpperCase(),description:$("#pd").value.trim(),images:p.images,sizes:p.sizes||[],colors:p.colors||[],featured:!!p.featured,active:!!p.active,sold_out:!!p.sold_out};
     if (!row.name) return toast("Escribe el nombre de la prenda");
-    if (!row.category) return toast("Elige la sección: Niña, Niño, Conjuntos tejidos o Accesorios");
+    if (!row.category) return toast("Elige la sección de la prenda");
     row.stock=Math.max(0,parseInt($("#pu").value)||0); if (row.stock===0) row.sold_out=true; else if (!p.id || (p.stock??1)===0) row.sold_out=false;
     const sv=e.target.querySelector(".btn.fill"); if (sv.disabled) return; sv.disabled=true; sv.textContent="Guardando…";
     const fail=m=>{ sv.disabled=false; sv.textContent="Guardar"; toast(m); };
@@ -863,7 +863,7 @@ function tabLook(body){
     mergeSettings(draft); renderStore(); renderAdmin(); toast("Cambios guardados"); }},
     el("div",{class:"box"}, el("h2",{text:"Textos y contacto"}), T.map(([k,l,t])=>field("s_"+k,l,draft[k],t))),
     el("div",{class:"box"}, el("h2",{text:"Imágenes"}), imgField("logo","Logo (PNG sin fondo se ve mejor)",600,true), imgField("heroImg","Foto de portada (opcional, aparece al lado del título)",1400,false)),
-    el("div",{class:"box"}, el("h2",{text:"Secciones en la tienda"}), el("label",{class:"sw",for:"ctOn"}, ct, "Mostrar los botones de sección (Niña, Niño, Conjuntos tejidos, Accesorios)"), el("p",{class:"help",style:"margin:0",text:"Las secciones salen solas de las prendas: para crear una nueva, escribe su nombre en el campo Sección al editar una prenda."})),
+    el("div",{class:"box"}, el("h2",{text:"Secciones en la tienda"}), el("label",{class:"sw",for:"ctOn"}, ct, "Mostrar los botones de sección (Niña, Niño, Conjuntos tejidos, Accesorios, Lencería de cama)"), el("p",{class:"help",style:"margin:0",text:"Las secciones salen solas de las prendas: para crear una nueva, escribe su nombre en el campo Sección al editar una prenda."})),
     el("div",{class:"box"}, el("h2",{text:"Colores"}), el("div",{class:"colors"}, C.map(([k,l])=>{ const i=el("input",{type:"color",id:"c_"+k}); i.value=draft.colors[k]; return el("label",{for:"c_"+k}, l, i); })),
       el("button",{type:"button",class:"pill",style:"margin-top:14px",text:"Volver a los colores del logo",onclick(){ for (const [k] of C) $("#c_"+k).value=DEFAULTS.colors[k]; }})),
     el("div",{class:"box"}, el("h2",{text:"Tallas"}), el("label",{class:"sw",for:"szOn"}, sz, "Activar tallas en la tienda"), field("s_sizeList","Tallas que manejas, separadas por coma",draft.sizeList), el("p",{class:"help",style:"margin:0",text:"Con las tallas activas, cada prenda te deja marcar cuáles tiene y el cliente elige una antes de pedir."})),
